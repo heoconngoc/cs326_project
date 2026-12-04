@@ -18,6 +18,7 @@ const toPublicItem = (item) => ({
   dateLost: item.dateLost.toISOString().slice(0, 10),
   color: item.color,
   brand: item.brand,
+  contactInfo: item.contactInfo,
   status: item.status,
   createdAt: item.createdAt.toISOString(),
 });

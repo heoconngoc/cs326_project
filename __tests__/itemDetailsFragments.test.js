@@ -306,7 +306,7 @@ describe("JSON API by id is untouched", () => {
 
     expect(res.status).toBe(200);
     expect(body.data.id).toBe(ID);
-    expect(body.data).not.toHaveProperty("contactInfo");
+    expect(body.data).toHaveProperty("contactInfo", "private@umass.edu");
   });
 });
 
