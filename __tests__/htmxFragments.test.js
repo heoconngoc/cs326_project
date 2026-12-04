@@ -21,7 +21,6 @@ const testUser = {
   role: "user",
 };
 
-
 jest.unstable_mockModule("../middleware/attachUser.js", () => ({
   attachUser: (req, res, next) => {
     req.user = testUser;
@@ -101,7 +100,7 @@ describe("POST /lost-items (HTMX form submit)", () => {
     expect(html).toContain("submitted");
     expect(mockCreateLostItem).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Green umbrella" }),
-      testUser
+      testUser,
     );
   });
 
@@ -176,6 +175,6 @@ describe("pages and API around the HTMX interaction", () => {
     expect(res.status).toBe(201);
     expect(body.success).toBe(true);
     expect(body.data.title).toBe("Green umbrella");
-    expect(body.data).not.toHaveProperty("contactInfo");
+    expect(body.data).toHaveProperty("contactInfo", "private@umass.edu");
   });
 });

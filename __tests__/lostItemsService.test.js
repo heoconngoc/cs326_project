@@ -22,7 +22,6 @@ const {
   deleteLostItem,
 } = await import("../services/lostItemsService.js");
 
-
 const input = {
   title: "Lost Badminton Racket",
   description: "Badminton Racket",
@@ -87,30 +86,39 @@ describe("Required fields", () => {
   });
 
   test.each(fields)("rejects empty %s", async (field) => {
-    const result = await createLostItem({
-      ...input,
-      [field]: "",
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        [field]: "",
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe(`${field} is required`);
     expect(mockInsertLostItem).not.toHaveBeenCalled();
   });
 
   test.each(fields)("rejects whitespace-only %s", async (field) => {
-    const result = await createLostItem({
-      ...input,
-      [field]: "   ",
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        [field]: "   ",
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe(`${field} is required`);
     expect(mockInsertLostItem).not.toHaveBeenCalled();
   });
 
   test.each(fields)("rejects non-string %s", async (field) => {
-    const result = await createLostItem({
-      ...input,
-      [field]: 123,
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        [field]: 123,
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe(`${field} is required`);
     expect(mockInsertLostItem).not.toHaveBeenCalled();
@@ -128,59 +136,64 @@ describe("Required field length limits", () => {
   test.each(limits.filter(([, min]) => min > 1))(
     "rejects %s below minimum length",
     async (field, min, max) => {
-
-      const result = await createLostItem({
-        ...input,
-        [field]: "a".repeat(min - 1),
-      }, currentUser);
+      const result = await createLostItem(
+        {
+          ...input,
+          [field]: "a".repeat(min - 1),
+        },
+        currentUser,
+      );
 
       expect(result.error).toBe(
-        `${field} must be between ${min} and ${max} characters`
+        `${field} must be between ${min} and ${max} characters`,
       );
       expect(mockInsertLostItem).not.toHaveBeenCalled();
-    }
+    },
   );
 
   test.each(limits)(
     "rejects %s above maximum length",
     async (field, min, max) => {
-      const result = await createLostItem({
-        ...input,
-        [field]: "a".repeat(max + 1),
-      }, currentUser);
+      const result = await createLostItem(
+        {
+          ...input,
+          [field]: "a".repeat(max + 1),
+        },
+        currentUser,
+      );
 
       expect(result.error).toBe(
-        `${field} must be between ${min} and ${max} characters`
+        `${field} must be between ${min} and ${max} characters`,
       );
       expect(mockInsertLostItem).not.toHaveBeenCalled();
-    }
+    },
   );
 
-  test.each(limits)(
-    "accepts %s at minimum length",
-    async (field, min) => {
-      const result = await createLostItem({
+  test.each(limits)("accepts %s at minimum length", async (field, min) => {
+    const result = await createLostItem(
+      {
         ...input,
         [field]: "a".repeat(min),
-      }, currentUser);
+      },
+      currentUser,
+    );
 
-      expect(result.ok).toBe(true);
-      expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
-    }
-  );
+    expect(result.ok).toBe(true);
+    expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
+  });
 
-  test.each(limits)(
-    "accepts %s at maximum length",
-    async (field, min, max) => {
-      const result = await createLostItem({
+  test.each(limits)("accepts %s at maximum length", async (field, min, max) => {
+    const result = await createLostItem(
+      {
         ...input,
         [field]: "a".repeat(max),
-      }, currentUser);
+      },
+      currentUser,
+    );
 
-      expect(result.ok).toBe(true);
-      expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
-    }
-  );
+    expect(result.ok).toBe(true);
+    expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("Date validation", () => {
@@ -196,10 +209,13 @@ describe("Date validation", () => {
     ["non-leap February 29", "2025-02-29"],
     ["extra time component", "2026-10-12T00:00:00Z"],
   ])("rejects %s date", async (_, dateLost) => {
-    const result = await createLostItem({
-      ...input,
-      dateLost,
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        dateLost,
+      },
+      currentUser,
+    );
 
     expect(result).toEqual({
       ok: false,
@@ -212,26 +228,32 @@ describe("Date validation", () => {
     const future = new Date();
     future.setUTCDate(future.getUTCDate() + 2);
 
-    const result = await createLostItem({
-      ...input,
-      dateLost: future.toISOString().slice(0, 10),
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        dateLost: future.toISOString().slice(0, 10),
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe("dateLost cannot be in the future");
     expect(mockInsertLostItem).not.toHaveBeenCalled();
   });
 
   test("accepts a valid leap day", async () => {
-    const result = await createLostItem({
-      ...input,
-      dateLost: "2024-02-29",
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        dateLost: "2024-02-29",
+      },
+      currentUser,
+    );
 
     expect(result.ok).toBe(true);
     expect(mockInsertLostItem).toHaveBeenCalledWith(
       expect.objectContaining({
         dateLost: new Date("2024-02-29T00:00:00.000Z"),
-      })
+      }),
     );
   });
 });
@@ -243,85 +265,86 @@ describe("Optional fields", () => {
     ["contactInfo", 150],
   ];
 
-  test.each(limits)(
-    "defaults omitted %s to empty string",
-    async (field) => {
-      const result = await createLostItem(input, currentUser);
+  test.each(limits)("defaults omitted %s to empty string", async (field) => {
+    const result = await createLostItem(input, currentUser);
 
-      expect(result.ok).toBe(true);
-      expect(mockInsertLostItem).toHaveBeenCalledWith(
-        expect.objectContaining({ [field]: "" })
-      );
-    }
-  );
+    expect(result.ok).toBe(true);
+    expect(mockInsertLostItem).toHaveBeenCalledWith(
+      expect.objectContaining({ [field]: "" }),
+    );
+  });
 
-  test.each(limits)(
-    "rejects non-string %s",
-    async (field) => {
-      const result = await createLostItem({
+  test.each(limits)("rejects non-string %s", async (field) => {
+    const result = await createLostItem(
+      {
         ...input,
         [field]: 123,
-      }, currentUser);
+      },
+      currentUser,
+    );
 
-      expect(result.error).toBe(`${field} must be a string`);
-      expect(mockInsertLostItem).not.toHaveBeenCalled();
-    }
-  );
+    expect(result.error).toBe(`${field} must be a string`);
+    expect(mockInsertLostItem).not.toHaveBeenCalled();
+  });
 
-  test.each(limits)(
-    "rejects %s above maximum length",
-    async (field, max) => {
-      const result = await createLostItem({
+  test.each(limits)("rejects %s above maximum length", async (field, max) => {
+    const result = await createLostItem(
+      {
         ...input,
         [field]: "a".repeat(max + 1),
-      }, currentUser);
+      },
+      currentUser,
+    );
 
-      expect(result.error).toBe(
-        `${field} must be at most ${max} characters`
-      );
-      expect(mockInsertLostItem).not.toHaveBeenCalled();
-    }
-  );
+    expect(result.error).toBe(`${field} must be at most ${max} characters`);
+    expect(mockInsertLostItem).not.toHaveBeenCalled();
+  });
 
-  test.each(limits)(
-    "accepts %s at maximum length",
-    async (field, max) => {
-      const result = await createLostItem({
+  test.each(limits)("accepts %s at maximum length", async (field, max) => {
+    const result = await createLostItem(
+      {
         ...input,
         [field]: "a".repeat(max),
-      }, currentUser);
+      },
+      currentUser,
+    );
 
-      expect(result.ok).toBe(true);
-      expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
-    }
-  );
+    expect(result.ok).toBe(true);
+    expect(mockInsertLostItem).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("Service behavior", () => {
   test("trims required and optional strings", async () => {
-    const result = await createLostItem({
-      ...input,
-      title: "  Lost Racket  ",
-      color: "  Black  ",
-    }, currentUser);
+    const result = await createLostItem(
+      {
+        ...input,
+        title: "  Lost Racket  ",
+        color: "  Black  ",
+      },
+      currentUser,
+    );
 
     expect(result.ok).toBe(true);
     expect(mockInsertLostItem).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Lost Racket",
         color: "Black",
-      })
+      }),
     );
   });
 
   test("ignores client-supplied server fields", async () => {
-    await createLostItem({
-      ...input,
-      _id: "malicious-id",
-      status: "closed",
-      createdAt: "2020-01-01",
-      updatedAt: "2020-01-01",
-    }, currentUser);
+    await createLostItem(
+      {
+        ...input,
+        _id: "malicious-id",
+        status: "closed",
+        createdAt: "2020-01-01",
+        updatedAt: "2020-01-01",
+      },
+      currentUser,
+    );
 
     const savedData = mockInsertLostItem.mock.calls[0][0];
 
@@ -348,7 +371,7 @@ describe("Service behavior", () => {
     mockInsertLostItem.mockRejectedValue(new Error("Database unavailable"));
 
     await expect(createLostItem(input, currentUser)).rejects.toThrow(
-      "Database unavailable"
+      "Database unavailable",
     );
   });
 
@@ -378,9 +401,7 @@ describe("Service behavior", () => {
   test("propagates listing errors", async () => {
     mockFindAllLostItems.mockRejectedValue(new Error("Database unavailable"));
 
-    await expect(getAllLostItems()).rejects.toThrow(
-      "Database unavailable"
-    );
+    await expect(getAllLostItems()).rejects.toThrow("Database unavailable");
   });
 
   test("rejects unauthenticated creation", async () => {
@@ -395,17 +416,12 @@ describe("Service behavior", () => {
   });
 
   test("uses authenticatied user as owner", async () => {
-    await createLostItem(
-      {...input,
-        owner: "012345678",
-      },
-      currentUser
-    );
+    await createLostItem({ ...input, owner: "012345678" }, currentUser);
 
     expect(mockInsertLostItem).toHaveBeenCalledWith(
       expect.objectContaining({
         owner: currentUser.id,
-      })
+      }),
     );
   });
 });
@@ -450,12 +466,10 @@ describe("Get by ID", () => {
   });
 
   test("propagates repository errors", async () => {
-    mockFindLostItemById.mockRejectedValue(
-      new Error("Database unavailable")
-    );
+    mockFindLostItemById.mockRejectedValue(new Error("Database unavailable"));
 
     await expect(getLostItemById(validId)).rejects.toThrow(
-      "Database unavailable"
+      "Database unavailable",
     );
   });
 });
@@ -467,9 +481,13 @@ describe("Update by ID", () => {
   });
 
   test("rejects invalid ID", async () => {
-    const result = await updateLostItem("invalid", {
-      location: "Library",
-    }, currentUser);
+    const result = await updateLostItem(
+      "invalid",
+      {
+        location: "Library",
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe("Invalid item ID");
     expect(mockUpdateLostItemById).not.toHaveBeenCalled();
@@ -482,7 +500,7 @@ describe("Update by ID", () => {
 
       expect(result.error).toBe("Invalid update data");
       expect(mockUpdateLostItemById).not.toHaveBeenCalled();
-    }
+    },
   );
 
   test("rejects empty updates", async () => {
@@ -492,24 +510,32 @@ describe("Update by ID", () => {
     expect(mockUpdateLostItemById).not.toHaveBeenCalled();
   });
 
-  test.each(["_id", "status", "contactInfo", "createdAt"])(
+  test.each(["_id", "status", "createdAt"])(
     "rejects protected field %s",
     async (field) => {
-      const result = await updateLostItem(validId, {
-        [field]: "malicious",
-      }, currentUser);
+      const result = await updateLostItem(
+        validId,
+        {
+          [field]: "malicious",
+        },
+        currentUser,
+      );
 
       expect(result.error).toBe("Invalid update fields");
       expect(mockUpdateLostItemById).not.toHaveBeenCalled();
-    }
+    },
   );
 
   test("returns not found", async () => {
     mockFindLostItemById.mockResolvedValue(null);
 
-    const result = await updateLostItem(validId, {
-      location: "Library",
-    }, currentUser);
+    const result = await updateLostItem(
+      validId,
+      {
+        location: "Library",
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe("Item not found");
     expect(mockUpdateLostItemById).not.toHaveBeenCalled();
@@ -519,7 +545,10 @@ describe("Update by ID", () => {
     [{ title: "" }, "title is required"],
     [{ title: "ab" }, "title must be between 3 and 100 characters"],
     [{ color: 123 }, "color must be a string"],
-    [{ dateLost: "invalid" }, "dateLost must be a valid date in YYYY-MM-DD format"],
+    [
+      { dateLost: "invalid" },
+      "dateLost must be a valid date in YYYY-MM-DD format",
+    ],
   ])("rejects invalid field values", async (updates, error) => {
     const result = await updateLostItem(validId, updates, currentUser);
 
@@ -535,38 +564,44 @@ describe("Update by ID", () => {
 
     mockUpdateLostItemById.mockResolvedValue(updated);
 
-    const result = await updateLostItem(validId, {
-      location: "  Student Union  ",
-    }, currentUser);
+    const result = await updateLostItem(
+      validId,
+      {
+        location: "  Student Union  ",
+      },
+      currentUser,
+    );
 
     expect(result).toEqual({
       ok: true,
       value: updated,
     });
 
-    expect(mockUpdateLostItemById).toHaveBeenCalledWith(
-      validId,
-      { location: "Student Union" }
-    ), currentUser;
+    (expect(mockUpdateLostItemById).toHaveBeenCalledWith(validId, {
+      location: "Student Union",
+    }),
+      currentUser);
   });
 
   test("handles item deleted during update", async () => {
     mockUpdateLostItemById.mockResolvedValue(null);
 
-    const result = await updateLostItem(validId, {
-      location: "Library",
-    }, currentUser);
+    const result = await updateLostItem(
+      validId,
+      {
+        location: "Library",
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe("Item not found");
   });
 
   test("propagates repository errors", async () => {
-    mockUpdateLostItemById.mockRejectedValue(
-      new Error("Database unavailable")
-    );
+    mockUpdateLostItemById.mockRejectedValue(new Error("Database unavailable"));
 
     await expect(
-      updateLostItem(validId, { location: "Library" }, currentUser)
+      updateLostItem(validId, { location: "Library" }, currentUser),
     ).rejects.toThrow("Database unavailable");
   });
 
@@ -574,9 +609,13 @@ describe("Update by ID", () => {
     const future = new Date();
     future.setUTCDate(future.getUTCDate() + 2);
 
-    const result = await updateLostItem(validId, {
-      dateLost: future.toISOString().slice(0, 10),
-    }, currentUser);
+    const result = await updateLostItem(
+      validId,
+      {
+        dateLost: future.toISOString().slice(0, 10),
+      },
+      currentUser,
+    );
 
     expect(result.error).toBe("dateLost cannot be in the future");
     expect(mockUpdateLostItemById).not.toHaveBeenCalled();
@@ -613,16 +652,13 @@ describe("Delete by ID", () => {
 
   test("propagates repository errors", async () => {
     mockFindLostItemById.mockResolvedValue(existingItem);
-    mockRemoveLostItemById.mockRejectedValue(
-      new Error("Database unavailable")
-    );
+    mockRemoveLostItemById.mockRejectedValue(new Error("Database unavailable"));
 
     await expect(deleteLostItem(validId, currentUser)).rejects.toThrow(
-      "Database unavailable"
+      "Database unavailable",
     );
   });
 });
-
 
 describe("Authorization", () => {
   const otherUser = {
@@ -643,7 +679,9 @@ describe("Authorization", () => {
 
   test("normal user cannot update an item not belongs to them", async () => {
     const result = await updateLostItem(
-      validId, {location: "Library"}, otherUser
+      validId,
+      { location: "Library" },
+      otherUser,
     );
 
     expect(result).toEqual({
@@ -667,7 +705,9 @@ describe("Authorization", () => {
 
   test("admin can update an item not belongs to them", async () => {
     const result = await updateLostItem(
-      validId, {location: "Library"}, adminUser
+      validId,
+      { location: "Library" },
+      adminUser,
     );
 
     expect(result.ok).toBe(true);
@@ -682,10 +722,7 @@ describe("Authorization", () => {
   });
 
   test("guest cannot update an item", async () => {
-    const result = await updateLostItem(
-      validId,
-      { location: "Library" }
-    );
+    const result = await updateLostItem(validId, { location: "Library" });
 
     expect(result.error).toBe("Authentication required");
     expect(mockUpdateLostItemById).not.toHaveBeenCalled();
@@ -707,7 +744,7 @@ describe("Authorization", () => {
     const result = await updateLostItem(
       validId,
       { location: "Library" },
-      currentUser
+      currentUser,
     );
 
     expect(result.error).toBe("Forbidden");
@@ -724,4 +761,4 @@ describe("Authorization", () => {
 
     expect(result.ok).toBe(true);
   });
-})
+});

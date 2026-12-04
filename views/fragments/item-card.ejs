@@ -38,6 +38,10 @@
       <dt class="text-stone-500">Brand</dt>
       <dd class="min-w-0 break-words"><%= item.brand %></dd>
     <% } %>
+    <% if (item.contactInfo) { %>
+      <dt class="text-stone-500">Contact</dt>
+      <dd class="min-w-0 break-words"><%= item.contactInfo %></dd>
+    <% } %>
   </dl>
   <% if (linked) { %>
     <p class="mt-auto pt-4 text-sm">

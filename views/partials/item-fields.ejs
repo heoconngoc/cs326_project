@@ -57,7 +57,7 @@
   <div class="md:col-span-2">
     <label class="<%= label %>" for="contactInfo">Contact info</label>
     <input class="<%= input %>" id="contactInfo" name="contactInfo" type="text" maxlength="150"
-           placeholder="e.g. you@umass.edu" aria-describedby="contact-hint">
-    <p id="contact-hint" class="<%= hint %>">Stored for staff only. It is not shown on the public list.</p>
+           placeholder="e.g. you@umass.edu" value="<%= v('contactInfo') %>" aria-describedby="contact-hint">
+    <p id="contact-hint" class="<%= hint %>">Stored so you can be contacted if the item is found.</p>
   </div>
 <% } %>

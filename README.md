@@ -145,7 +145,7 @@ Someone who lost an item can report it through a browser form. The report is val
 5. If validation fails, the server answers with `400` and a fragment containing
    the message. It appears under the form, what you typed stays in the fields,
    and nothing is saved.
-6. `contact info` is stored for staff but is never returned by the public API. We are still thinking about how we should display the `contact info` regarding the personal privacy.
+6. `contact info` is optional and is shown on the item card to all users, including in the public API, so only enter details you are comfortable sharing.
 
 ### View, Edit and Delete a Lost Item
 
@@ -166,8 +166,7 @@ Every card on the Lost Items list links to a details page for that report
    server sets the `HX-Redirect: /lost-items` header, so the browser goes back
    to the list where the item is gone. If the item was already deleted
    elsewhere, the page shows "Item not found" and stays put.
-4. `contact info` and `status` are not editable here because the service rejects
-   them on update, and `contact info` is never shown on the page.
+4. `status` is not editable here because the service rejects it on update. `contact info` can be edited in the form and is shown on the item card.
 
 Reporting, editing and deleting need a login. Only the person who reported an item (or an
 admin) can edit or delete it; anyone else gets a 403 message. See
