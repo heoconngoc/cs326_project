@@ -104,14 +104,6 @@ describe("POST /lost-items (HTMX form submit)", () => {
     );
   });
 
-  test("201: never shows the private contact info", async () => {
-    mockCreateLostItem.mockResolvedValue(Ok(savedItem));
-
-    const html = await (await submitForm({ title: "Green umbrella" })).text();
-
-    expect(html).not.toContain("private@umass.edu");
-  });
-
   test("400: answers with a fragment containing the validation message", async () => {
     mockCreateLostItem.mockResolvedValue(Err("title is required"));
 

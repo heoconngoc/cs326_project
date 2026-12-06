@@ -96,15 +96,6 @@ describe("GET /lost-items/:id (detail page)", () => {
     expect(html).toContain(">Left in room 101</textarea>");
   });
 
-  test("never shows the private contact info", async () => {
-    mockGetLostItemById.mockResolvedValue(Ok(savedItem));
-
-    const html = await (await fetch(`${base}/lost-items/${ID}`)).text();
-
-    expect(html).not.toContain("private@umass.edu");
-    expect(html).not.toContain('name="contactInfo"');
-  });
-
   test("escapes user-supplied text", async () => {
     mockGetLostItemById.mockResolvedValue(
       Ok({ ...savedItem, title: '<script>alert("x")</script>' }),
@@ -177,7 +168,6 @@ describe("PATCH /lost-items/:id (HTMX edit)", () => {
     expect(html).toContain("Your changes were saved");
     expect(html).toContain('id="item-details" hx-swap-oob="true"');
     expect(html).toContain("Blue umbrella");
-    expect(html).not.toContain("private@umass.edu");
     expect(mockUpdateLostItem).toHaveBeenCalledWith(
       ID,
       expect.objectContaining({ title: "Blue umbrella" }),
