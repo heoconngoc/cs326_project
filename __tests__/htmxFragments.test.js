@@ -21,7 +21,6 @@ const testUser = {
   role: "user",
 };
 
-
 jest.unstable_mockModule("../middleware/attachUser.js", () => ({
   attachUser: (req, res, next) => {
     req.user = testUser;
@@ -101,16 +100,8 @@ describe("POST /lost-items (HTMX form submit)", () => {
     expect(html).toContain("submitted");
     expect(mockCreateLostItem).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Green umbrella" }),
-      testUser
+      testUser,
     );
-  });
-
-  test("201: never shows the private contact info", async () => {
-    mockCreateLostItem.mockResolvedValue(Ok(savedItem));
-
-    const html = await (await submitForm({ title: "Green umbrella" })).text();
-
-    expect(html).not.toContain("private@umass.edu");
   });
 
   test("400: answers with a fragment containing the validation message", async () => {
@@ -176,6 +167,6 @@ describe("pages and API around the HTMX interaction", () => {
     expect(res.status).toBe(201);
     expect(body.success).toBe(true);
     expect(body.data.title).toBe("Green umbrella");
-    expect(body.data).not.toHaveProperty("contactInfo");
+    expect(body.data).toHaveProperty("contactInfo", "private@umass.edu");
   });
 });

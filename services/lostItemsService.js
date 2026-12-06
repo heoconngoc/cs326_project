@@ -13,17 +13,15 @@ const isValidId = (id) =>
   typeof id === "string" && /^[0-9a-fA-F]{24}$/.test(id);
 
 const canManageItem = (item, currentUser) => {
-  if(!currentUser?.id) {
+  if (!currentUser?.id) {
     return false;
   }
 
-  if(currentUser.role === "admin"){
+  if (currentUser.role === "admin") {
     return true;
   }
 
-  return (
-    item.owner != null && String(item.owner) === String(currentUser.id)
-  );
+  return item.owner != null && String(item.owner) === String(currentUser.id);
 };
 
 const editableFields = [
@@ -34,10 +32,11 @@ const editableFields = [
   "dateLost",
   "color",
   "brand",
+  "contactInfo",
 ];
 
 export const createLostItem = async (input, currentUser) => {
-  if(!currentUser?.id){
+  if (!currentUser?.id) {
     return Err("Authentication required");
   }
 
@@ -74,7 +73,7 @@ export const getLostItemById = async (id) => {
 };
 
 export const updateLostItem = async (id, updates, currentUser) => {
-  if(!currentUser?.id){
+  if (!currentUser?.id) {
     return Err("Authentication required");
   }
 
@@ -82,11 +81,7 @@ export const updateLostItem = async (id, updates, currentUser) => {
     return Err("Invalid item ID");
   }
 
-  if (
-    !updates ||
-    typeof updates !== "object" ||
-    Array.isArray(updates)
-  ) {
+  if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
     return Err("Invalid update data");
   }
 
@@ -105,7 +100,7 @@ export const updateLostItem = async (id, updates, currentUser) => {
     return Err("Item not found");
   }
 
-  if(!canManageItem(existing, currentUser)){
+  if (!canManageItem(existing, currentUser)) {
     return Err("Forbidden");
   }
 
@@ -146,7 +141,7 @@ export const updateLostItem = async (id, updates, currentUser) => {
 };
 
 export const deleteLostItem = async (id, currentUser) => {
-  if(!currentUser?.id){
+  if (!currentUser?.id) {
     return Err("Authentication required");
   }
 
@@ -156,11 +151,11 @@ export const deleteLostItem = async (id, currentUser) => {
 
   const existing = await findLostItemById(id);
 
-  if(!existing){
+  if (!existing) {
     return Err("Item not found");
   }
 
-  if(!canManageItem(existing, currentUser)){
+  if (!canManageItem(existing, currentUser)) {
     return Err("Forbidden");
   }
 
