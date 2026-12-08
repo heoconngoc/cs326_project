@@ -9,3 +9,7 @@ I used AI for checking AA standard in Tailwind and help generating tests in spri
 ## Sprint 4
 
 I used AI for ideas on tests and designs on buttons in the main page of the application.
+
+## Sprint 5
+
+I did not use any AI.
