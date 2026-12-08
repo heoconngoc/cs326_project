@@ -85,7 +85,17 @@ Always use a strong `SESSION_SECRET` in production. In test mode, sessions use a
 
 ### Seed the database
 
-Make sure MongoDB is running, then run:
+Make sure MongoDB is running.
+
+If you are using the course dev container, start MongoDB with:
+
+```bash
+dc-up mongo
+```
+If you are running the project locally, start your MongoDB
+service using your local setup instead.
+
+Then seed the database:
 
 ```bash
 npm run seed
@@ -224,7 +234,11 @@ uses `bcrypt.compare`.
 
 **Roles and the first admin.** `User.role` is either `"user"` or `"admin"` and defaults to `"user"`. Public signup ignores any role provided in the request.
 
-For a demo admin account, see [Seed the database](#seed-the-database).
+For development and testing, run `npm run seed` to create a demo
+admin account. See [Seed the database](#seed-the-database)
+for the login credentials.
+
+Regular users cannot become admins through public signup.
 
 Log out and log in again (or just reload) and the account is an admin.
 
