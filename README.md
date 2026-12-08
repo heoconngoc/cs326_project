@@ -16,20 +16,18 @@
 
 ## Project Domain
 
-We will be working on developing a lost and found system that benefits those who lost their stuff. This will make the process of lost and found much more effective.
+Our application is a lost and found system that helps users report and recover lost items.
 
-The application currently allows users to create, view, edit, and delete lost item reports. Users can provide details such as category, color, brand, location, and date lost. In future sprints, we plan to expand the system with features such as user authentication, ownership-based permissions, found item reports, and photo uploads.
+Users can create, view, edit, and delete lost item reports. The application supports session-based authentication and role-based authorization. Only the report owner or an admin can edit or delete a report.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+- Node.js 24 and npm
+- A running MongoDB server (local or Docker)
 
-- Node.js 20.6.0 or later and npm — download from <https://nodejs.org/en/download>
-- A MongoDB server that is running (a local install or Docker)
-
-To verify that Node.js and npm are installed, run:
+Verify your installation:
 
 ```bash
 node --version
@@ -47,10 +45,8 @@ cd cs326_project
 
 ### Install dependencies
 
-Install the project dependencies with:
-
 ```bash
-npm install
+npm ci
 ```
 
 ### Build the CSS
@@ -65,23 +61,46 @@ While editing the views, `npm run dev:css` rebuilds the CSS every time a file ch
 
 ### Configure the environment
 
-Create `.env` from the template:
+Create `.env` from the provided template:
 
 ```bash
 cp .env.example .env
 ```
 
-The template uses the dev container's MongoDB service:
+| Variable | Example | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP server port. Defaults to 3000. |
+| `MONGODB_URI` | See `.env.example` | Required MongoDB connection URI. |
+| `SESSION_SECRET` | A long random string | Signs session cookies. Required in production; uses a development fallback otherwise. |
+| `NODE_ENV` | `development` | Controls development, test, and production behavior. |
 
-```env
-MONGODB_URI=mongodb://dev:devpassword@mongo:27017/devdb?authSource=admin
+MongoDB configuration:
+- Inside the dev container: use `mongo` as the host.
+- Outside the dev container: use `localhost` instead of `mongo`.
+- Without authentication: use `mongodb://127.0.0.1:27017/devdb`.
+
+Both `npm start` and `npm run seed` load `.env` automatically. Use a strong session secret and never commit `.env`.
+
+Always use a strong `SESSION_SECRET` in production. In test mode, sessions use an in-memory store instead of MongoDB.
+
+### Seed the database
+
+Make sure MongoDB is running, then run:
+
+```bash
+npm run seed
 ```
 
-- **Inside the dev container:** keep `mongo` as the host.
-- **Running outside the dev container:** use `localhost` instead of `mongo`.
-- **MongoDB without authentication:** `mongodb://127.0.0.1:27017/devdb`.
+The seed script creates two demo accounts and four sample lost item reports.
 
-`npm start` loads `.env` automatically. Do not commit `.env`.
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@example.com` | `Admin@123` |
+| User | `user@example.com` | `User@123` |
+
+Running the script again skips existing accounts and matching sample reports without deleting existing data.
+
+These demo accounts are for development and testing only.
 
 ### Start the server
 
@@ -145,7 +164,7 @@ Someone who lost an item can report it through a browser form. The report is val
 5. If validation fails, the server answers with `400` and a fragment containing
    the message. It appears under the form, what you typed stays in the fields,
    and nothing is saved.
-6. `contact info` is optional and is shown on the item card to all users, including in the public API, so only enter details you are comfortable sharing.
+6. Contact information is optional and publicly visible on item cards and through the API. Only share information you are comfortable making public.
 
 ### View, Edit and Delete a Lost Item
 
@@ -163,7 +182,7 @@ Every card on the Lost Items list links to a details page for that report
    `400` and the message appears under the card; nothing is saved.
 3. Click **Delete**. The browser asks for confirmation (`hx-confirm`). If you
    accept, HTMX sends `DELETE /lost-items/:id` (`hx-delete`). On success the
-   server sets the `HX-Redirect: /lost-items` header, so the browser goes back
+   server sets the `HX-Redirect: /lost-items?deleted=1` header, so the browser goes back
    to the list where the item is gone. If the item was already deleted
    elsewhere, the page shows "Item not found" and stays put.
 4. `status` is not editable here because the service rejects it on update. `contact info` can be edited in the form and is shown on the item card.
@@ -203,13 +222,9 @@ client, and the role is read from the database on every request. Passwords are n
 signup saves `bcrypt.hash(password, 10)` in `passwordHash` (not selected by default), and login
 uses `bcrypt.compare`.
 
-**Roles and the first admin.** `User.role` is `"user"` or `"admin"` and defaults to `"user"`.
-Signup ignores any `role` in the request, so everyone who signs up is an ordinary user. There is
-no admin signup. To make an admin, sign up normally, then promote that account in the database:
+**Roles and the first admin.** `User.role` is either `"user"` or `"admin"` and defaults to `"user"`. Public signup ignores any role provided in the request.
 
-```bash
-mongosh "$MONGODB_URI" --eval 'db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "admin" } })'
-```
+For a demo admin account, see [Seed the database](#seed-the-database).
 
 Log out and log in again (or just reload) and the account is an admin.
 
@@ -297,7 +312,7 @@ Not done: testing with a screen reader.
 | GET    | `/`                   | Home page                                                                            | 200 HTML                                                 |
 | GET    | `/lost-items`         | Lost items list, newest first                                                        | 200 HTML                                                 |
 | GET    | `/lost-items/new`     | Report-a-lost-item form                                                              | 200 HTML                                                 |
-| POST   | `/lost-items`         | Form submit from HTMX; answers with an HTML fragment (no `<html>`)                   | 201 or 400 HTML fragment                                 |
+| POST | `/lost-items` | Create a report through HTMX (login required) | 201 HTML (400 / 401) |                              |
 | GET    | `/lost-items/:id`     | Item details page with edit form and delete button                                   | 200 HTML (400 / 404 error page)                          |
 | PATCH  | `/lost-items/:id`     | Edit from HTMX (login + owner or admin); answers with a fragment                     | 200 HTML fragment (400 / 401 / 403 / 404 error fragment) |
 | DELETE | `/lost-items/:id`     | Delete from HTMX (login + owner or admin); sets `HX-Redirect: /lost-items?deleted=1` | 200 HTML fragment (400 / 401 / 403 / 404 error fragment) |
@@ -308,13 +323,13 @@ Not done: testing with a screen reader.
 | POST   | `/auth/logout`        | Log out. JSON by default; `HX-Redirect: /` for HTMX forms                            | 200                                                      |
 | GET    | `/auth/me`            | The logged-in user as JSON                                                           | 200 (401)                                                |
 | GET    | `/api/lost-items`     | List items as JSON, newest first                                                     | 200 JSON                                                 |
-| POST   | `/api/lost-items`     | Create a lost item                                                                   | 201 JSON                                                 |
+| POST | `/api/lost-items` | Create a lost item (login required) | 201 JSON (400 / 401) |                                               |
 | GET    | `/api/lost-items/:id` | Get one item as JSON                                                                 | 200 JSON (400 / 404)                                     |
 | PATCH  | `/api/lost-items/:id` | Update the editable fields (login + owner or admin)                                  | 200 JSON (400 / 401 / 403 / 404)                         |
 | DELETE | `/api/lost-items/:id` | Delete an item (login + owner or admin)                                              | 200 JSON (400 / 401 / 403 / 404)                         |
 | GET    | `/health`             | Health check, no login needed                                                        | 200 JSON `{"status":"ok"}`                               |
 
-Example POST request:
+Example POST request after signing up:
 
 ```bash
 curl -X POST http://localhost:3000/api/lost-items \
@@ -356,7 +371,7 @@ server.js
   v
 app.js
 (Express app: session middleware from config/session.js,
-GET /health, routers, error handler)
+connect-mongo session store, GET /health, routers, error handler)
   |
   v
 middleware/attachUser.js
@@ -394,7 +409,7 @@ User model                        |
                   |
                   v
                 MongoDB
-          (users, lostitems)
+      (users, lostitems, sessions)
 ```
 
 **Tests (Jest)**
@@ -420,6 +435,7 @@ Run all tests with `npm test`.
   permissions before allowing edits or deletes.
 - HTMX requests return HTML fragments, while API requests return JSON.
 - Errors are handled by `middleware/errorHandler.js`.
+- Sessions are stored in MongoDB through `connect-mongo`, while `attachUser` loads the current user from the session.
 
 ## Sprint 3: HTMX and Tailwind
 
@@ -465,13 +481,12 @@ The first prints the "saved" fragment, the second shows the `HX-Redirect: /lost-
 
 ## Limitations
 
-- The details page still shows **Edit** and **Delete** to every visitor. A person who is not the
-  owner (or an admin) gets a clear 403 message when they try, but the buttons are not hidden yet.
-- Items reported before ownership existed have no owner, so only an admin can change them.
-- There is no CSRF token. `sameSite=lax` cookies reduce the risk, but a token would be safer.
-- There is no password reset, email check or rate limiting on login.
-- Not tested with a screen reader, and not tested against a real MongoDB in CI (the tests mock
-  the repositories).
+- Edit and Delete controls are visible to all visitors, but only the owner or an admin can modify or delete a report.
+- Reports created before ownership was introduced can only be managed by an admin.
+- No CSRF token is implemented; session cookies use `sameSite=lax`.
+- Password reset, email verification, and login rate limiting are not implemented.
+- Accessibility has not been tested with a screen reader.
+- Automated tests use mocked repositories rather than a real MongoDB instance.
 
 ## Design Decisions
 
