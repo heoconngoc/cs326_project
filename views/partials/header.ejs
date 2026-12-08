@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/css/tailwind.css">
   <%# htmx is on every page: the Log out button in the header needs it. %>
   <%# Swap 4xx/5xx responses too, so the server's error fragment is shown. %>
-  <meta name="htmx-config" content='{"timeout":15000,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"[45]..","swap":true,"error":true},{"code":"...","swap":false}]}'>
+  <meta name="htmx-config" content='{"timeout":15000,"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"4..","swap":true,"error":false},{"code":"5..","swap":true,"error":true},{"code":"...","swap":false}]}'>
   <script src="/vendor/htmx/htmx.min.js" defer></script>
 </head>
 <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
