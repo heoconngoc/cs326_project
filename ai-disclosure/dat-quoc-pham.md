@@ -9,3 +9,6 @@ I used AI to help me understand and set up GitHub Actions for Continuous Integra
 ## Sprint 4
 
 I used AI as a reference to help me understand how to write Jest tests for authentication and authorization. I reviewed the suggestions and checked the tests myself to make sure they matched our implementation.
+
+## Sprint 5
+I did not use AI in this sprint
