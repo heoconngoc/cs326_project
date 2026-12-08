@@ -8,7 +8,8 @@
     "start": "node --env-file=.env server.js",
     "build:css": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --minify",
     "dev:css": "tailwindcss -i ./src/input.css -o ./public/css/tailwind.css --watch",
-    "test": "NODE_ENV=test node --experimental-vm-modules node_modules/.bin/jest"
+    "test": "NODE_ENV=test node --experimental-vm-modules node_modules/.bin/jest",
+    "seed": "node --env-file=.env seed.js"
   },
   "repository": {
     "type": "git",
